@@ -444,8 +444,22 @@ exports('DispatchPoliceForProperty', function(id,src)
     return police(p,r)
 end)
 
-RegisterCommand('testintrusion', function(src, args)
-    local propId = args[1]
+local function canManageAlarmCommands(source)
+    return source == 0 or HousingAdminAllowed(source)
+end
+
+local alarmCommand = {
+    access = 'admin',
+    restricted = true,
+    ace = 'forge-core.admin',
+    canAccess = canManageAlarmCommands,
+    suggestionAccess = HousingAdminAllowed,
+    params = {{ name = 'property', type = 'string', help = 'ID da propriedade', optional = true }},
+}
+
+pr_lib.addCommand({'testintrusion', 'testinvasao'}, alarmCommand, function(src, args)
+    if not canManageAlarmCommands(src) then return end
+    local propId = args.property
     local p = nil
     if propId and propId ~= '' then
         p = property(propId)
@@ -499,14 +513,11 @@ RegisterCommand('testintrusion', function(src, args)
             type = 'warning'
         })
     end
-end, false)
+end)
 
-RegisterCommand('testinvasao', function(src, args)
-    ExecuteCommand(('testintrusion %s'):format(args[1] or ''))
-end, false)
-
-RegisterCommand('resethousingalarms', function(src, args)
-    local propId = args[1]
+pr_lib.addCommand('resethousingalarms', alarmCommand, function(src, args)
+    if not canManageAlarmCommands(src) then return end
+    local propId = args.property
     if propId and propId ~= '' then
         local p = property(propId)
         if p then
@@ -524,5 +535,5 @@ RegisterCommand('resethousingalarms', function(src, args)
         end
         print('^2[forge-housing]^0 Todos os alarmes e incidentes foram resetados.')
     end
-end, false)
+end)
 

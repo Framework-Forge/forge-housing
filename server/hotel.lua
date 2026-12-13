@@ -453,10 +453,20 @@ CreateThread(function()
     end
 end)
 -- Only the server console may reconcile an ambiguous PRBridge debit after checking its ledger.
-RegisterCommand('housing_hotel_reconcile',function(src,args)
+pr_lib.addCommand('housing_hotel_reconcile', {
+    access = 'admin',
+    restricted = true,
+    ace = 'forge-core.admin',
+    canAccess = function(src) return src == 0 end,
+    suggestionAccess = function() return false end,
+    params = {
+        { name = 'stay', type = 'number', help = 'ID da estadia' },
+        { name = 'verdict', type = 'string', help = 'paid ou unpaid' },
+    },
+}, function(src,args)
     if src~=0 then return end
-    local id=integer(args[1],1,9007199254740991)
-    local verdict=args[2]
+    local id=integer(args.stay,1,9007199254740991)
+    local verdict=args.verdict
     if not id or (verdict~='paid' and verdict~='unpaid') then print('housing_hotel_reconcile <stay id> <paid|unpaid> (verify financial records first)');return end
     local row=MySQL.single.await('SELECT * FROM housing_hotel_stays WHERE id=?',{id})
     if not row or row.status~='debit_attempting' then print('Only debit_attempting records can be reconciled.');return end
@@ -474,7 +484,7 @@ RegisterCommand('housing_hotel_reconcile',function(src,args)
     else
         print(('[forge-housing:hotel] Reconciliation pending for %s.'):format(id))
     end
-end,true)
+end)
 
 local bellCooldown={}
 AddEventHandler('playerDropped',function() bellCooldown[source]=nil end)

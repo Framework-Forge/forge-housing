@@ -4,7 +4,7 @@ game "gta5"
 
 name 'forge-housing'
 author "Xirvin#0985 and Project Sloth"
-version '2.0.10'
+version '2.0.11'
 
 description 'Forge Housing'
 
@@ -45,6 +45,7 @@ client_script {
   'client/zone_debug.lua',
   'client/door_registration.lua',
   'client/management.lua',
+  'client/admin.lua',
   'client/security.lua',
   'client/client.lua',
   'client/modeler.lua',
@@ -53,6 +54,7 @@ client_script {
 
 server_script {
   '@oxmysql/lib/MySQL.lua',
+  "server/admin.lua",
   "server/furniture_catalog.lua",
   "server/economy.lua",
   "server/enterprises.lua",

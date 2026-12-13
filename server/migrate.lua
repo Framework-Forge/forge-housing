@@ -8,24 +8,32 @@ local AptNames = {
 }
 
 local Shells = {
-    [1] = `shell_v16low`,
-    [2] = `shell_v16mid`,
-    [3] = `shell_trevor`,
-    [4] = `shell_trailer`,
-    [5] = `shell_lester`,
-    [6] = `shell_ranch`,
-    [7] = `container_shell`,
-    [8] = `furnitured_midapart`,
-    [9] = `modernhotel_shell`,
-    [10] = `shell_frankaunt`,
-    [11] = `shell_garagem`,
-    [12] = `shell_michael`,
-    [13] = `shell_office1`,
-    [14] = `shell_store1`,
-    [15] = `shell_warehouse1`
+    [1] = joaat("shell_v16low"),
+    [2] = joaat("shell_v16mid"),
+    [3] = joaat("shell_trevor"),
+    [4] = joaat("shell_trailer"),
+    [5] = joaat("shell_lester"),
+    [6] = joaat("shell_ranch"),
+    [7] = joaat("container_shell"),
+    [8] = joaat("furnitured_midapart"),
+    [9] = joaat("modernhotel_shell"),
+    [10] = joaat("shell_frankaunt"),
+    [11] = joaat("shell_garagem"),
+    [12] = joaat("shell_michael"),
+    [13] = joaat("shell_office1"),
+    [14] = joaat("shell_store1"),
+    [15] = joaat("shell_warehouse1")
 }
 
-RegisterCommand("migrateapartments", function()
+pr_lib.addCommand("migrateapartments", {
+    help = "Migrar apartamentos antigos",
+    access = "admin",
+    restricted = true,
+    ace = "forge-core.admin",
+    canAccess = function(src) return src == 0 or HousingAdminAllowed(src) end,
+    suggestionAccess = HousingAdminAllowed,
+}, function(src)
+    if src ~= 0 and not HousingAdminAllowed(src) then return end
     local qbApt = MySQL.Sync.fetchAll("SELECT * FROM apartments")
 
     CreateThread(function()
@@ -46,11 +54,17 @@ RegisterCommand("migrateapartments", function()
         end
         print(HousingT("Finished migrating apartments"))
     end)
-end, true)
+end)
 
-RegisterNetEvent('forge-housing:server:migratehouses', function()
-    if not source or source == 0 then return end
-    local src = source
+pr_lib.addCommand("migratehouses", {
+    help = "Migrar casas antigas",
+    access = "admin",
+    restricted = true,
+    ace = "forge-core.admin",
+    canAccess = HousingAdminAllowed,
+    suggestionAccess = HousingAdminAllowed,
+}, function(src)
+    if not HousingAdminAllowed(src) then return end
     local qbHouses = MySQL.Sync.fetchAll("SELECT * FROM player_houses")
     local qbHouseLocations = MySQL.Sync.fetchAll("SELECT * FROM houselocations")
 
